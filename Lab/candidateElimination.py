@@ -7,37 +7,44 @@ target = np.array(data.iloc[:, -1])
 
 
 def learn(concepts, target):
-    global i, x
     specific_h = concepts[0].copy()
     print("initialization of specific_h \n", specific_h)
-    general_h = [["?" for i in range(len(specific_h))] for i in range(len(specific_h))]
+
+    num_attr = len(specific_h)
+    general_h = [["?" for _ in range(num_attr)] for _ in range(num_attr)]
     print("initialization of general_h \n", general_h)
 
     for i, h in enumerate(concepts):
-        if target[i] == "yes":
-            print("If instance is Positive ")
-        for x in range(len(specific_h)):
-            if h[x] != specific_h[x]:
-                specific_h[x] = '?'
-        general_h[x][x] = '?'
+        t = str(target[i]).strip().lower()
 
-    if target[i] == "no":
-        print("If instance is Negative ")
-        for x in range(len(specific_h)):
-            if h[x] != specific_h[x]:
-                general_h[x][x] = specific_h[x]
-        else:
-            general_h[x][x] = '?'
-        print(" step {}".format(i + 1))
-        print(specific_h)
-        print(general_h)
-        print("\n")
-        print("\n")
-        indices = [i for i, val in enumerate(general_h) if val == ['?', '?', '?', '?', '?', '?']]
-        for i in indices:
-            general_h.remove(['?', '?', '?', '?', '?', '?'])
+        if t == "yes":
+            print(f"Step {i + 1}: Positive instance")
+            for x in range(num_attr):
+                if h[x] != specific_h[x]:
+                    specific_h[x] = '?'
+                    if x < len(general_h):
+                        general_h[x][x] = '?'
+
+        elif t == "no":
+            print(f"Step {i + 1}: Negative instance")
+            for x in range(num_attr):
+                if h[x] != specific_h[x]:
+                    if x < len(general_h):
+                        general_h[x][x] = specific_h[x]
+                else:
+                    if x < len(general_h):
+                        general_h[x][x] = '?'
+
+        print(f"Specific hypothesis: {specific_h}")
+        print(f"General hypothesis: {general_h}")
+        print("\n" + "=" * 30 + "\n")
+
+        # Bo'sh qatorlarni xavfsiz tozalash
+        empty_g = ["?"] * num_attr
+        general_h = [g for g in general_h if g != empty_g]
 
     return specific_h, general_h
+
 
 s_final, g_final = learn(concepts, target)
 print("Final Specific_h:", s_final, sep="\n")
